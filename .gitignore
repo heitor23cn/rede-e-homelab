@@ -1,0 +1,28 @@
+# Segredos e credenciais
+secrets.yaml
+.env
+*.env
+*.p12
+*.key
+*.pem
+*.crt
+
+# Documentos locais não sanitizados
+HOMELAB_CONTEXTO.md
+
+# Imagens, instaladores e mídias pesadas
+*.img
+*.img.xz
+*.zip
+*.exe
+*.mp4
+
+# Build e dependências locais
+node_modules/
+.esphome/
+.pio/
+dist/
+
+# Arquivos de sistema operacional
+.DS_Store
+Thumbs.db

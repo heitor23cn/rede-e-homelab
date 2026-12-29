@@ -1,0 +1,82 @@
+esphome:
+  name: abajur-02
+  friendly_name: Abajur 02
+
+esp8266:
+  board: nodemcuv2
+
+logger:
+
+api:
+  encryption:
+    key: !secret abajur_02_api_key
+
+ota:
+  - platform: esphome
+    password: !secret abajur_02_ota_password
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+  # Descomente e ajuste se preferir usar IP fixo/reserva DHCP para OTA:
+  # use_address: <ESPHOME_DEVICE_IP>
+  ap:
+    ssid: "Abajur-02 Fallback"
+    password: !secret abajur_02_ap_password
+
+captive_portal:
+
+sensor:
+  - platform: wifi_signal
+    name: "Sinal Wi-Fi"
+    update_interval: 60s
+  - platform: uptime
+    name: "Tempo ligado"
+
+button:
+  - platform: restart
+    name: "Reiniciar"
+
+output:
+  - platform: gpio
+    id: rele_abajur
+    pin:
+      number: D1
+      inverted: true # Padrão Active-LOW da maioria dos módulos relé; trocar para false se invertido
+
+script:
+  - id: bloqueio_touch
+    mode: restart
+    then:
+      - delay: 1s
+
+light:
+  - platform: binary
+    id: luz_abajur
+    name: "Luz"
+    output: rele_abajur
+    restore_mode: ALWAYS_OFF
+    on_turn_on:
+      - script.execute: bloqueio_touch
+    on_turn_off:
+      - script.execute: bloqueio_touch
+
+binary_sensor:
+  - platform: gpio
+    pin:
+      number: D2
+      mode:
+        input: true
+    name: "Botão Touch"
+    filters:
+      - delayed_on: 50ms
+      - delayed_off: 200ms
+    on_press:
+      then:
+        - if:
+            condition:
+              not:
+                script.is_running: bloqueio_touch
+            then:
+              - script.execute: bloqueio_touch
+              - light.toggle: luz_abajur
